@@ -120,7 +120,7 @@ public enum CMIBiomeType {
     DAPPLED_FOREST("D5D5D5"),
 
     //26.4
-    ICE_CAVES("#56AAB0");
+    ICE_CAVES("56AAB0");
 
     private Color color = new Color(0, 0, 0);
     private int id = -1;
