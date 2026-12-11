@@ -23,6 +23,7 @@ import net.Zrips.CMILib.GUI.GUIManager.GUIClickType;
 import net.Zrips.CMILib.GUI.GUIManager.GUIFieldType;
 import net.Zrips.CMILib.Items.CMIItemStack;
 import net.Zrips.CMILib.Items.CMIMaterial;
+import net.Zrips.CMILib.Items.CMITooltip;
 import net.Zrips.CMILib.NBT.CMINBT;
 import net.Zrips.CMILib.Version.Version;
 import net.Zrips.CMILib.Version.Schedulers.CMIScheduler;
@@ -38,12 +39,14 @@ public class CMIGuiButton {
 
     private List<String> permissions = new ArrayList<String>();
     private ItemStack item = null;
+    private boolean splitLines = CMILib.getInstance().getConfigManager().isGUISplitLines();
 
     @Override
     public CMIGuiButton clone() {
         CMIGuiButton b = new CMIGuiButton(slot, fieldType, item);
         b.setPermissions(new ArrayList<String>(permissions));
         b.setCommandMap(new HashMap<GUIClickType, List<GUIButtonCommand>>(commandMap));
+        b.splitLines = splitLines;
         return b;
     }
 
@@ -97,6 +100,39 @@ public class CMIGuiButton {
             item.setItemMeta(meta);
         }
         return this;
+    }
+
+    /**
+     * Enables or disables automatic splitting of long tooltip lines. Only has
+     * effect on Paper 26.4+, does nothing on older versions. Value is kept when
+     * item gets replaced with {@link #setItem(ItemStack)}
+     */
+    public CMIGuiButton setSplitLines(boolean splitLines) {
+        this.splitLines = splitLines;
+        CMITooltip.setSplitLines(item, splitLines);
+        return this;
+    }
+
+    /**
+     * Enables automatic splitting of long tooltip lines. Paper 26.4+ only.
+     */
+    public CMIGuiButton enableSplitLines() {
+        return setSplitLines(true);
+    }
+
+    /**
+     * Disables automatic splitting of long tooltip lines. Paper 26.4+ only.
+     */
+    public CMIGuiButton disableSplitLines() {
+        return setSplitLines(false);
+    }
+
+    /**
+     * @return true if tooltip line splitting is enabled for this button's item.
+     *         Always false on versions which don't support it
+     */
+    public boolean isSplitLines() {
+        return CMITooltip.isSplitLines(item);
     }
 
     public CMIGuiButton(ItemStack item) {
@@ -463,6 +499,9 @@ public class CMIGuiButton {
         if (meta != null && modified) {
             i.setItemMeta(meta);
         }
+
+        if (!splitLines)
+            CMITooltip.setSplitLines(i, splitLines);
 
         return i;
     }
