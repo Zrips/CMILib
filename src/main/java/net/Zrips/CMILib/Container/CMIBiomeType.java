@@ -117,7 +117,10 @@ public enum CMIBiomeType {
     SULFUR_CAVES("8CB831"),
 
     //26.3
-    DAPPLED_FOREST("D5D5D5");
+    DAPPLED_FOREST("D5D5D5"),
+
+    //26.4
+    ICE_CAVES("#56AAB0");
 
     private Color color = new Color(0, 0, 0);
     private int id = -1;

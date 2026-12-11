@@ -374,6 +374,10 @@ public enum CMIEntityType {
     POPLAR_BOAT(),
     POPLAR_CHEST_BOAT(),
 
+    // 26.4
+    FROSTBITE(Arrays.asList("MWFkYWZlNDMwMjIxNzc0OWE4NWMyOTc1NTgwNGRhYTYyYzA4MWYyZWM3M2IyOTIzZmZlOWNkMTZhODc4MTI0MCJ9fX0=")),
+    ICE_BALL(),
+
     // if possible we can remove this string for each texture to save up some space
     // eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUv
     UNKNOWN();
