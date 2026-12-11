@@ -17,6 +17,8 @@ import net.Zrips.CMILib.Container.CMICommandSender;
 import net.Zrips.CMILib.Container.CMINumber;
 import net.Zrips.CMILib.Messages.CMIMessages;
 import net.Zrips.CMILib.RawMessages.RawMessage;
+import net.Zrips.CMILib.RawMessages.RawMessageParser;
+import net.Zrips.CMILib.TitleMessages.CMIPaperTitleMessage;
 import net.Zrips.CMILib.Version.Version;
 import net.Zrips.CMILib.Version.Schedulers.CMIScheduler;
 import net.Zrips.CMILib.Version.Schedulers.CMITask;
@@ -138,6 +140,11 @@ public class CMIActionBar {
 
     public static synchronized void send(List<Player> receivingPacket, String msg, int keepFor) {
 
+        if (Version.isMojangMappings() && Version.isPaperBranch()) {
+            CMIPaperActionBarMessage.send(receivingPacket, msg, keepFor);
+            return;
+        }
+
         if (receivingPacket == null)
             return;
 
@@ -160,8 +167,11 @@ public class CMIActionBar {
                 return;
             }
 
-            RawMessage rm = new RawMessage();
-            rm.addText(msg);
+//            RawMessage rm = new RawMessage();
+//            rm.addText(msg);
+
+            msg = RawMessageParser.sanitizeForVisualsOnly(msg);
+            RawMessage rm = RawMessage.translateRawMessage(null, msg);
 
             Object serialized = CMILib.getInstance().getReflectionManager().textToIChatBaseComponent(CMIChatColor.translate(rm.getRaw()));
 

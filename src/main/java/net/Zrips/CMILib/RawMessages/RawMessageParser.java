@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -13,7 +12,6 @@ import org.bukkit.entity.Player;
 import net.Zrips.CMILib.CMILib;
 import net.Zrips.CMILib.Colors.CMIChatColor;
 import net.Zrips.CMILib.Items.CMIItemStack;
-import net.Zrips.CMILib.Logs.CMIDebug;
 import net.Zrips.CMILib.Shadow.ShadowCommand;
 import net.Zrips.CMILib.Shadow.ShadowCommandType;
 import net.Zrips.CMILib.commands.CommandsHandler;
@@ -59,6 +57,10 @@ public class RawMessageParser {
 
     public static RawMessage translateRawMessage(CommandSender sender, String textLine, boolean book) {
 
+        RawMessage rm = new RawMessage();
+        if (textLine == null)
+            return rm;
+        
         textLine = RawMessage.supportsAdventureComponents() ? textLine : textLine.replace("\n", "\\n");
 
         List<String> split = new ArrayList<String>();
@@ -80,7 +82,11 @@ public class RawMessageParser {
                 split.add(one);
         }
 
-        RawMessage rm = new RawMessage();
+
+        // [sprite:name] variables in text and hover, Paper 1.21.9+ only. Left as plain
+        // text elsewhere
+        if (RawMessageSprites.containsVariable(textLine) && RawMessageSprites.isSupported())
+            rm.setSprites(true);
 
         for (String message : split) {
 
@@ -199,5 +205,64 @@ public class RawMessageParser {
         } else {
             rm.addText(text);
         }
+    }
+
+    private static final String[][] VISUAL_ONLY_TAGS = {
+            { "<H>", "</H>" },
+            { "<C>", "</C>" },
+            { "<CC>", "</CC>" },
+            { "<CCI>", "</CCI>" } };
+
+    /**
+     * Removes hover and command blocks (&lt;H&gt;, &lt;C&gt;, &lt;CC&gt;, &lt;CCI&gt; with their content) so
+     * only the visible part of a raw message is left. A block without a closing tag is removed to
+     * the end of the text, a closing tag without an opening one is dropped.
+     */
+    public static String sanitizeForVisualsOnly(String text) {
+
+        if (text == null)
+            return null;
+
+        int lt = text.indexOf('<');
+        if (lt < 0)
+            return text;
+
+        int len = text.length();
+        StringBuilder sb = null;
+        int copyFrom = 0;
+        int i = lt;
+
+        while (i >= 0 && i < len) {
+            int skipTo = -1;
+
+            for (String[] tag : VISUAL_ONLY_TAGS) {
+                if (text.startsWith(tag[0], i)) {
+                    int close = text.indexOf(tag[1], i + tag[0].length());
+                    skipTo = close < 0 ? len : close + tag[1].length();
+                    break;
+                }
+                if (text.startsWith(tag[1], i)) {
+                    skipTo = i + tag[1].length();
+                    break;
+                }
+            }
+
+            if (skipTo < 0) {
+                i = text.indexOf('<', i + 1);
+                continue;
+            }
+
+            if (sb == null)
+                sb = new StringBuilder(len);
+            sb.append(text, copyFrom, i);
+            copyFrom = skipTo;
+            i = skipTo < len ? text.indexOf('<', skipTo) : -1;
+        }
+
+        if (sb == null)
+            return text;
+
+        sb.append(text, copyFrom, len);
+        return sb.toString();
     }
 }

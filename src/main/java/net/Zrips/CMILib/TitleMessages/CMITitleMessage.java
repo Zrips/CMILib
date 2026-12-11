@@ -122,6 +122,11 @@ public class CMITitleMessage {
             String t = title == null ? null : CMIChatColor.translate((String) title);
             String s = subtitle == null ? null : CMIChatColor.translate((String) subtitle);
 
+            if (Version.isMojangMappings() && Version.isPaperBranch()) {
+                CMIPaperTitleMessage.send(receivingPacket, t, s, fadeIn, keep, fadeOut);
+                return;
+            }
+
             if (Version.isCurrentEqualOrLower(Version.v1_7_R4)) {
                 CMIActionBar.send(receivingPacket, (t == null ? "" : t) + (s == null ? "" : s));
                 return;
@@ -133,6 +138,7 @@ public class CMITitleMessage {
                 return;
             }
             try {
+
                 switch (Version.getCurrent()) {
                 case v1_12_R1:
                 case v1_13_R1:

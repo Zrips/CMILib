@@ -22,6 +22,7 @@ import net.Zrips.CMILib.Container.CMICommandSender;
 import net.Zrips.CMILib.Container.CMIKyori;
 import net.Zrips.CMILib.Items.CMIItemStack;
 import net.Zrips.CMILib.Locale.LC;
+import net.Zrips.CMILib.Version.PaperMethods.PaperSprites;
 import net.Zrips.CMILib.Version.Schedulers.CMIScheduler;
 import net.Zrips.CMILib.Version.Schedulers.CMITask;
 import net.kyori.adventure.text.Component;
@@ -67,7 +68,33 @@ public class PaperRawMessage implements RawMessageBackend {
         if (text == null || text.isEmpty())
             return Component.empty();
 
-        return CMIKyori.deserializeLegacy(CMIChatColor.translate(text));
+        return applySprites(CMIKyori.deserializeLegacy(CMIChatColor.translate(text)), text);
+    }
+
+    private boolean sprites = false;
+
+    @Override
+    public void setSprites(boolean sprites) {
+        this.sprites = sprites;
+    }
+
+    @Override
+    public boolean isSprites() {
+        return sprites;
+    }
+
+    private Component applySprites(Component component, String source) {
+        if (!sprites || !RawMessageSprites.containsVariable(source) || !RawMessageSprites.isSupported())
+            return component;
+
+        try {
+            return PaperSprites.replace(component);
+        } catch (LinkageError e) {
+            // API missing or changed on this build, stop trying
+            RawMessageSprites.disable();
+            sprites = false;
+        }
+        return component;
     }
 
     private Component applyEvents(Component component) {
@@ -127,6 +154,10 @@ public class PaperRawMessage implements RawMessageBackend {
         }
 
         return getLastEffectiveStyle(children.get(children.size() - 1), effective);
+    }
+
+    public Component getMessage() {
+        return message;
     }
 
     @Override
@@ -756,6 +787,7 @@ public class PaperRawMessage implements RawMessageBackend {
 
     @Override
     public RawMessageBackend showTitle(Set<Player> players, int fadeIn, int keep, int fadeOut) {
+
         if (players == null || players.isEmpty())
             return this;
 
@@ -790,5 +822,19 @@ public class PaperRawMessage implements RawMessageBackend {
         }
 
         return this;
+    }
+    
+
+    public static Component translateRawMessage(String text) {
+
+        if (text == null || text.isEmpty())
+            return Component.empty();
+
+        if (!text.startsWith("<T>"))
+            text = "<T>" + text + "</T>";
+
+        RawMessage rm = RawMessage.translateRawMessage(null, text);
+
+        return ((PaperRawMessage) rm.getBackend()).build().getMessage();
     }
 }

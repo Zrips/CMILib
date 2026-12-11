@@ -359,6 +359,20 @@ public class RawMessage {
         backend.unFreezeFormat();
     }
 
+    /**
+     * Enables [sprite:name] variable parsing for text and hover added after this
+     * call. Only has effect on Paper 1.21.9+ servers, see
+     * {@link RawMessageSprites#isSupported()}
+     */
+    public RawMessage setSprites(boolean sprites) {
+        backend.setSprites(sprites && RawMessageSprites.isSupported());
+        return this;
+    }
+
+    public boolean isSprites() {
+        return backend.isSprites();
+    }
+
     public LinkedHashMap<RawMessagePartType, String> getTemporyCache() {
         return backend.getTemporyCache();
     }
@@ -381,5 +395,9 @@ public class RawMessage {
     public RawMessage showTitle(Set<Player> players, int fadeIn, int keep, int fadeOut) {
         backend.showTitle(players, fadeIn, keep, fadeOut);
         return this;
+    }
+    
+    public RawMessageBackend getBackend() {
+        return backend;
     }
 }

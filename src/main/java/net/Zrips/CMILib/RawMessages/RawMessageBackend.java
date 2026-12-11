@@ -143,4 +143,15 @@ public interface RawMessageBackend {
 
     LinkedHashMap<RawMessagePartType, String> getTemporyCache();
 
+    /**
+     * Enables [sprite:name] variable parsing for text and hover added after this
+     * call. Does nothing on backends which can't show sprites.
+     */
+    default void setSprites(boolean sprites) {
+    }
+
+    default boolean isSprites() {
+        return false;
+    }
+
 }
