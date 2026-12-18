@@ -60,7 +60,7 @@ public class RawMessageParser {
         RawMessage rm = new RawMessage();
         if (textLine == null)
             return rm;
-        
+
         textLine = RawMessage.supportsAdventureComponents() ? textLine : textLine.replace("\n", "\\n");
 
         List<String> split = new ArrayList<String>();
@@ -81,7 +81,6 @@ public class RawMessageParser {
             } else
                 split.add(one);
         }
-
 
         // [sprite:name] variables in text and hover, Paper 1.21.9+ only. Left as plain
         // text elsewhere
@@ -214,9 +213,10 @@ public class RawMessageParser {
             { "<CCI>", "</CCI>" } };
 
     /**
-     * Removes hover and command blocks (&lt;H&gt;, &lt;C&gt;, &lt;CC&gt;, &lt;CCI&gt; with their content) so
-     * only the visible part of a raw message is left. A block without a closing tag is removed to
-     * the end of the text, a closing tag without an opening one is dropped.
+     * Removes hover and command blocks (&lt;H&gt;, &lt;C&gt;, &lt;CC&gt;,
+     * &lt;CCI&gt; with their content) so only the visible part of a raw message is
+     * left. A block without a closing tag is removed to the end of the text, a
+     * closing tag without an opening one is dropped.
      */
     public static String sanitizeForVisualsOnly(String text) {
 

@@ -64,9 +64,22 @@ public class PaperRawMessage implements RawMessageBackend {
         return this;
     }
 
+    /**
+     * Converts literal \n (and \\n) into real line breaks, same as LegacyRawMessage
+     * does on Spigot
+     */
+    private static String normalizeNewLines(String text) {
+        if (text == null || text.indexOf('\\') < 0)
+            return text;
+        // "\\n" first so doubled backslash doesn't leave stray "\" before line break
+        return text.replace("\\\\n", "\n").replace("\\n", "\n");
+    }
+
     private Component parse(String text) {
         if (text == null || text.isEmpty())
             return Component.empty();
+
+        text = normalizeNewLines(text);
 
         return applySprites(CMIKyori.deserializeLegacy(CMIChatColor.translate(text)), text);
     }
@@ -205,6 +218,8 @@ public class PaperRawMessage implements RawMessageBackend {
 
         if (endsWithReset(text))
             lastFormat = Style.empty();
+
+        text = normalizeNewLines(text);
 
         pending = colorize ? parse(text) : CMIKyori.deserializeLegacy(text);
         plainText.add(colorize ? CMIChatColor.translate(text) : text);
@@ -823,7 +838,6 @@ public class PaperRawMessage implements RawMessageBackend {
 
         return this;
     }
-    
 
     public static Component translateRawMessage(String text) {
 
