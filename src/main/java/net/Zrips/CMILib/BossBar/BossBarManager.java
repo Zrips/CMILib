@@ -126,6 +126,8 @@ public class BossBarManager {
         }
 
         barInfo.setBar(Bukkit.createBossBar(name, color, barInfo.getStyle() != null ? barInfo.getStyle() : BarStyle.SEGMENTED_10));
+        // Bar is created with this title already
+        barInfo.lastSentTitle = name;
     }
 
     private void runCommands(final BossBarInfo barInfo) {
@@ -186,8 +188,6 @@ public class BossBarManager {
                 createNewBar(name, barInfo);
                 bar = barInfo.getBar();
             } else {
-                bar.setTitle(name);
-
                 if (barInfo.outdatedFormat) {
                     if (barInfo.getStyle() != null)
                         bar.setStyle(barInfo.getStyle());
@@ -246,7 +246,11 @@ public class BossBarManager {
             try {
 
                 bar.setProgress(barInfo.getPercentage());
-                bar.setTitle(name);
+                // Bukkit sends title packet on every setTitle call, so only send when it changed
+                if (!java.util.Objects.equals(barInfo.lastSentTitle, name)) {
+                    bar.setTitle(name);
+                    barInfo.lastSentTitle = name;
+                }
                 if (player != null && player.isOnline()) {
 
                     getBossBarInfo(player).put(barInfo.getNameOfBar().toLowerCase(), barInfo);

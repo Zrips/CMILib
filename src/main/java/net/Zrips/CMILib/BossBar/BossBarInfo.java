@@ -44,6 +44,8 @@ public class BossBarInfo {
     private long nextColorChange = 0L;
 
     boolean outdatedFormat = true;
+    // Last title sent to the client, used to avoid resending unchanged title
+    String lastSentTitle = null;
 
     public BossBarInfo clone(Player player) {
         BossBarInfo barInfo = new BossBarInfo(player, nameOfBar);
@@ -231,6 +233,8 @@ public class BossBarInfo {
 
     public void setBar(BossBar bar) {
         this.bar = bar;
+        // New bar, title needs to be sent again
+        this.lastSentTitle = null;
     }
 
     public BarColor getColor() {
