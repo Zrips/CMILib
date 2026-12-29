@@ -44,13 +44,11 @@ public class CMINumber {
 
     public static String format2(double x) {
         long scaled = (long) (x * 100.0);
-        long integer = scaled / 100;
+        String sign = scaled < 0 ? "-" : "";
+        long integer = Math.abs(scaled / 100);
         long fraction = Math.abs(scaled % 100);
 
-        if (fraction < 10)
-            return integer + ".0" + fraction;
-
-        return integer + "." + fraction;
+        return sign + integer + (fraction < 10 ? ".0" : ".") + fraction;
     }
 
     private final static DecimalFormat dcf = new DecimalFormat("##.##");
