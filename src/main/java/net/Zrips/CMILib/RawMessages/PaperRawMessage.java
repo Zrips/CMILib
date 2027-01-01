@@ -444,6 +444,11 @@ public class PaperRawMessage implements RawMessageBackend {
     public PaperRawMessage show(Player player, boolean softCombined) {
         if (player != null) {
             commit();
+
+            // Empty component would show up as a blank chat line
+            if (message.equals(Component.empty()))
+                return this;
+
             player.sendMessage(message);
         }
 
@@ -463,6 +468,9 @@ public class PaperRawMessage implements RawMessageBackend {
 
         commit();
 
+        if (message.equals(Component.empty()))
+            return this;
+
         for (Player player : players) {
             if (player != null) {
                 player.sendMessage(message);
@@ -479,6 +487,9 @@ public class PaperRawMessage implements RawMessageBackend {
         }
 
         commit();
+
+        if (message.equals(Component.empty()))
+            return this;
 
         if (sender instanceof Player) {
             sender.sendMessage(message);
