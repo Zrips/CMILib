@@ -42,22 +42,22 @@ public class CMIPlayer {
         return player;
     }
 
+    @SuppressWarnings("deprecation")
     public static double getMaxHealth(Player player) {
-        if (Version.isCurrentEqualOrHigher(Version.v1_9_R1)) {
-            return CMIAttribute.MAX_HEALTH.getValue(player);
-        }
+        // Not by attribute, Paper 26.4.1+ throws error if attributes are checked from
+        // thread which doesn't own the player
         return player.getMaxHealth();
     }
 
     public static double getBaseMaxHealth(Player player) {
-        if (Version.isCurrentEqualOrHigher(Version.v1_9_R1)) {
+        if (Version.isCurrentEqualOrHigher(Version.v1_9_0)) {
             return CMIAttribute.MAX_HEALTH.getBaseValue(player);
         }
         return player.getMaxHealth();
     }
 
     public static void setMaxHealth(Player player, double amount) {
-        if (Version.isCurrentEqualOrHigher(Version.v1_9_R1)) {
+        if (Version.isCurrentEqualOrHigher(Version.v1_9_0)) {
             CMIAttribute.MAX_HEALTH.setBaseValue(player, amount);
         } else {
             player.setMaxHealth(amount);

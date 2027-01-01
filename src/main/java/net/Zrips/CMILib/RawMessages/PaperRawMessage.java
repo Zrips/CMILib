@@ -147,7 +147,7 @@ public class PaperRawMessage implements RawMessageBackend {
             }
 
             message = message.append(applyEvents(component));
-            lastFormat = getLastEffectiveStyle(message, Style.empty());
+            lastFormat = withoutEvents(getLastEffectiveStyle(message, Style.empty()));
             pending = Component.empty();
         }
 
@@ -156,6 +156,14 @@ public class PaperRawMessage implements RawMessageBackend {
         insertion = null;
 
         return this;
+    }
+
+    /**
+     * Only formatting should carry over to the following text. Carrying over events
+     * would attach full copy of hover (like entire item) to each following segment
+     */
+    private static Style withoutEvents(Style style) {
+        return style.hoverEvent(null).clickEvent(null).insertion(null);
     }
 
     private static Style getLastEffectiveStyle(Component component, Style inherited) {
@@ -550,7 +558,7 @@ public class PaperRawMessage implements RawMessageBackend {
         if (message.equals(Component.empty())) {
             frozenFormat = Component.empty();
         } else {
-            frozenFormat = Component.empty().style(getLastEffectiveStyle(message, Style.empty()));
+            frozenFormat = Component.empty().style(withoutEvents(getLastEffectiveStyle(message, Style.empty())));
         }
 
         freezeFormat = true;
