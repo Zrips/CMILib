@@ -171,6 +171,11 @@ public class CMIActionBar {
 //            rm.addText(msg);
 
             msg = RawMessageParser.sanitizeForVisualsOnly(msg);
+
+            if (!msg.startsWith("<T>")) {
+                msg = "<T>" + msg + "</T>";
+            }
+
             RawMessage rm = RawMessage.translateRawMessage(null, msg);
 
             Object serialized = CMILib.getInstance().getReflectionManager().textToIChatBaseComponent(CMIChatColor.translate(rm.getRaw()));
